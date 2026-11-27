@@ -142,6 +142,13 @@ int main(int argc, char **argv) try {
       spec.max_new_tokens = positive();
     else if (arg == "--cpu-threads")
       config.threads = std::stoi(value);
+    else if (arg == "--cpu-executor-spin-count") {
+      std::size_t used = 0;
+      const auto spins = std::stoull(value, &used);
+      if (used != value.size() || spins > std::numeric_limits<std::size_t>::max())
+        throw std::runtime_error("Invalid executor spin count: " + value);
+      config.executor_spin_count = static_cast<std::size_t>(spins);
+    }
     else if (arg == "--temperature")
       spec.sampling.temperature = std::stof(value);
     else if (arg == "--top-p")
@@ -306,6 +313,7 @@ int main(int argc, char **argv) try {
       << "\"operation_instrumentation\":" << (config.operation_profile ? "true" : "false") << ","
       << "\"prefill_instrumentation\":" << (config.prefill_profile ? "true" : "false") << ","
       << "\"prefill_chunk_size\":" << (config.prefill_chunk_size ? config.prefill_chunk_size : (spec.prompt_tokens.size() <= 128 ? 64 : 128)) << ","
+      << "\"executor_spin_count\":" << config.executor_spin_count << ","
       << "\"weight_format\":\"" << model->weight_format() << "\",\"prefill_only\":false,\"cpu_batch\":" << batch_size
       << ",\"head_weight_format\":\"" << model->head_weight_format() << "\""
       << ",\"head_kernel\":\"" << (std::string(model->head_weight_format()).find("g16")!=std::string::npos
