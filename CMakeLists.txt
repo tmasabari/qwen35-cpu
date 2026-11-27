@@ -15,6 +15,23 @@ add_library(qwen35_utf8proc STATIC ${utf8proc_SOURCE_DIR}/utf8proc.c)
 target_include_directories(qwen35_utf8proc PUBLIC ${utf8proc_SOURCE_DIR})
 target_compile_definitions(qwen35_utf8proc PUBLIC UTF8PROC_STATIC PRIVATE UTF8PROC_EXPORTS)
 include(CheckCXXCompilerFlag)
+
+# Keep the portable baseline and runtime ISA dispatch unchanged. This option
+# changes instruction scheduling only in isolated x86 SIMD translation units.
+option(QWEN35X_ZEN5_TUNING "Tune isolated x86 SIMD translation units for AMD Zen 5" OFF)
+set(QWEN35X_X86_TUNE_FLAG "-mtune=skylake")
+if (QWEN35X_ZEN5_TUNING AND CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+  check_cxx_compiler_flag("-mtune=znver5" QWEN35X_COMPILER_HAS_MTUNE_ZNVER5)
+  if (QWEN35X_COMPILER_HAS_MTUNE_ZNVER5)
+    set(QWEN35X_X86_TUNE_FLAG "-mtune=znver5")
+    message(STATUS "Qwen35 CPU: tuning isolated x86 SIMD translation units for AMD Zen 5")
+  else ()
+    message(WARNING "QWEN35X_ZEN5_TUNING requested, but this compiler does not accept -mtune=znver5; using the default tuning target")
+  endif ()
+elseif (QWEN35X_ZEN5_TUNING)
+  message(WARNING "QWEN35X_ZEN5_TUNING is supported only by GNU/Clang-family x86 builds; using the default tuning target")
+endif ()
+
 add_library(qwen35x_core
   src/cpu/activation.cpp
   src/cpu/delta_net.cpp
@@ -70,27 +87,27 @@ if (QWEN35X_SYSTEM_PROCESSOR_LOWER MATCHES "^(x86_64|amd64|i[3-6]86)$" OR
     set(QWEN35X_Q8_0_HAS_AVX2_TU ON)
     set_source_files_properties(
       src/cpu/bf16_avx2.cpp src/cpu/q4_g16_avx2.cpp src/cpu/k_quant_avx2.cpp src/cpu/activation_avx2.cpp src/cpu/q4_0_avx2.cpp src/cpu/q4_dot4_avx2.cpp src/cpu/q4_h128_avx2.cpp src/cpu/q8_0_avx2.cpp src/cpu/delta_net_avx2.cpp src/cpu/full_attention_avx2.cpp src/cpu/full_attention_tiled_avx2.cpp
-      PROPERTIES COMPILE_OPTIONS "-mavx2;-mfma;-mf16c;-mtune=skylake")
+      PROPERTIES COMPILE_OPTIONS "-mavx2;-mfma;-mf16c;${QWEN35X_X86_TUNE_FLAG}")
     check_cxx_compiler_flag("-mavxvnni" QWEN35X_COMPILER_HAS_MAVXVNNI)
     if (QWEN35X_COMPILER_HAS_MAVXVNNI)
       set(QWEN35X_Q8_0_HAS_AVX_VNNI_TU ON)
       set_source_files_properties(
         src/cpu/q4_0_vnni.cpp src/cpu/q4_dot4_vex.cpp src/cpu/q8_0_vnni.cpp
-        PROPERTIES COMPILE_OPTIONS "-mavx2;-mavxvnni;-mfma;-mf16c")
+        PROPERTIES COMPILE_OPTIONS "-mavx2;-mavxvnni;-mfma;-mf16c;${QWEN35X_X86_TUNE_FLAG}")
     endif ()
     check_cxx_compiler_flag("-mavx512f" QWEN35X_COMPILER_HAS_MAVX512F)
     if (QWEN35X_COMPILER_HAS_MAVX512F)
       set(QWEN35X_Q8_0_HAS_AVX512_TU ON)
       set_source_files_properties(
         src/cpu/activation_avx512.cpp src/cpu/delta_net_avx512.cpp src/cpu/q4_h128_avx512.cpp src/cpu/full_attention_tiled_avx512.cpp
-        PROPERTIES COMPILE_OPTIONS "-mavx512f;-mavx2;-mf16c;-mfma")
+        PROPERTIES COMPILE_OPTIONS "-mavx512f;-mavx2;-mf16c;-mfma;${QWEN35X_X86_TUNE_FLAG}")
       check_cxx_compiler_flag("-mavx512vnni" QWEN35X_COMPILER_HAS_MAVX512VNNI)
       check_cxx_compiler_flag("-mavx512vl" QWEN35X_COMPILER_HAS_MAVX512VL)
       if (QWEN35X_COMPILER_HAS_MAVX512VNNI AND QWEN35X_COMPILER_HAS_MAVX512VL)
         set(QWEN35X_Q8_0_HAS_AVX512_VNNI_TU ON)
         set_source_files_properties(
           src/cpu/q4_g16_evex.cpp src/cpu/q4_0_avx512_vnni.cpp src/cpu/q4_0_evex_vnni.cpp src/cpu/q4_dot4_evex.cpp src/cpu/q4_dot4_prefill_avx512.cpp
-          PROPERTIES COMPILE_OPTIONS "-mavx512f;-mavx512vl;-mavx512vnni;-mfma;-mf16c")
+          PROPERTIES COMPILE_OPTIONS "-mavx512f;-mavx512vl;-mavx512vnni;-mfma;-mf16c;${QWEN35X_X86_TUNE_FLAG}")
       endif ()
     endif ()
   endif ()
