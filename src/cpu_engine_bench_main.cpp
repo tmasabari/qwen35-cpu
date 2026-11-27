@@ -146,7 +146,8 @@ int main(int argc, char **argv) try {
     else if (arg == "--cpu-executor-spin-count") {
       std::size_t used = 0;
       const auto spins = std::stoull(value, &used);
-      if (used != value.size() || spins > std::numeric_limits<std::size_t>::max())
+      if (value.empty() || value.front() == '-' || used != value.size() ||
+          spins > std::numeric_limits<std::size_t>::max())
         throw std::runtime_error("Invalid executor spin count: " + value);
       config.executor_spin_count = static_cast<std::size_t>(spins);
     }
