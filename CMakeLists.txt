@@ -19,7 +19,7 @@ include(CheckCXXCompilerFlag)
 # Keep the portable baseline and runtime ISA dispatch unchanged. This option
 # changes instruction scheduling only in isolated x86 SIMD translation units.
 option(QWEN35X_ZEN5_TUNING "Tune isolated x86 SIMD translation units for AMD Zen 5" OFF)
-set(QWEN35X_X86_TUNE_FLAG "-mtune=skylake")
+set(QWEN35X_X86_TUNE_FLAG "")
 if (QWEN35X_ZEN5_TUNING AND CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
   check_cxx_compiler_flag("-mtune=znver5" QWEN35X_COMPILER_HAS_MTUNE_ZNVER5)
   if (QWEN35X_COMPILER_HAS_MTUNE_ZNVER5)
@@ -87,7 +87,7 @@ if (QWEN35X_SYSTEM_PROCESSOR_LOWER MATCHES "^(x86_64|amd64|i[3-6]86)$" OR
     set(QWEN35X_Q8_0_HAS_AVX2_TU ON)
     set_source_files_properties(
       src/cpu/bf16_avx2.cpp src/cpu/q4_g16_avx2.cpp src/cpu/k_quant_avx2.cpp src/cpu/activation_avx2.cpp src/cpu/q4_0_avx2.cpp src/cpu/q4_dot4_avx2.cpp src/cpu/q4_h128_avx2.cpp src/cpu/q8_0_avx2.cpp src/cpu/delta_net_avx2.cpp src/cpu/full_attention_avx2.cpp src/cpu/full_attention_tiled_avx2.cpp
-      PROPERTIES COMPILE_OPTIONS "-mavx2;-mfma;-mf16c;${QWEN35X_X86_TUNE_FLAG}")
+      PROPERTIES COMPILE_OPTIONS "-mavx2;-mfma;-mf16c;-mtune=skylake;${QWEN35X_X86_TUNE_FLAG}")
     check_cxx_compiler_flag("-mavxvnni" QWEN35X_COMPILER_HAS_MAVXVNNI)
     if (QWEN35X_COMPILER_HAS_MAVXVNNI)
       set(QWEN35X_Q8_0_HAS_AVX_VNNI_TU ON)
