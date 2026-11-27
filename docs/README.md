@@ -37,6 +37,7 @@ headline benchmarks. The guides below describe the supported engine and tools.
 - [Adaptive drafting on Ryzen](benchmarks/adaptive-drafting-ryzen.md) measures 2B text drafting and the low-acceptance fallback.
 - [AVX-512 DeltaNet decode](benchmarks/deltanet-xeon.md) measures single-stream generation on a Xeon VM.
 - [Parallel batch decode on Zen 4](benchmarks/zen4-batch-decode.md) measures the DeltaNet dispatch change with 0.8B and 2B.
+- [Zen 5 optimization context for Ryzen 7 9700X](benchmarks/zen5-9700x-optimization-context.md) records the host baseline, opt-in compiler tuning, executor spin-count experiments and profiling gates.
 - [Native prefill optimization](benchmarks/native-prefill.md): paired measurements and bitwise quality checks.
 - [Qwen3.5-2B on the i7-8750H](benchmarks/qwen35-2b-i7.md) covers GTX 1070 Max-Q teacher collection, quantization quality and matched 0.8B/2B CPU measurements against ik_llama.cpp.
 - [Native 0.8B and 2B text tasks](benchmarks/qwen35-text-panel.md) measures German correction, Python edits and JSON extraction on a Ryzen 5 7600.
